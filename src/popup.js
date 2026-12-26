@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let detectedGroups = [];
+let selectedGroupNames = new Set();
 let queue = [];
 let queueIndex = -1;
 
@@ -31,8 +32,12 @@ function renderGroups(filter = '') {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.value = group.name;
-    checkbox.checked = queue.some((item) => item.name === group.name);
-    checkbox.addEventListener('change', updateSelectedCount);
+    checkbox.checked = selectedGroupNames.has(group.name);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedGroupNames.add(group.name);
+      else selectedGroupNames.delete(group.name);
+      updateSelectedCount();
+    });
     const name = document.createElement('span');
     name.textContent = group.name;
     label.append(checkbox, name);
@@ -44,11 +49,11 @@ function renderGroups(filter = '') {
 }
 
 function selectedNames() {
-  return Array.from($('groups').querySelectorAll('input[type="checkbox"]:checked')).map((input) => input.value);
+  return detectedGroups.map((group) => group.name).filter((name) => selectedGroupNames.has(name));
 }
 
 function updateSelectedCount() {
-  const count = selectedNames().length;
+  const count = selectedGroupNames.size;
   $('selected-count').textContent = count + ' dipilih';
   $('select-all').checked = detectedGroups.length > 0 && count === detectedGroups.length;
 }
@@ -69,8 +74,11 @@ $('scan').addEventListener('click', async () => {
   try {
     const result = await sendToWhatsApp({ type: 'WGB_GET_GROUPS' });
     detectedGroups = result.groups || [];
+    selectedGroupNames = new Set();
     queue = [];
     queueIndex = -1;
+    $('next').disabled = true;
+    $('progress').textContent = 'Belum dimulai';
     renderGroups($('search').value);
     $('status').textContent = detectedGroups.length
       ? 'Grup terdeteksi. Pilih grup tujuan Anda.'
@@ -80,8 +88,11 @@ $('scan').addEventListener('click', async () => {
 
 $('search').addEventListener('input', () => renderGroups($('search').value));
 $('select-all').addEventListener('change', (event) => {
-  $('groups').querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = event.target.checked; });
-  updateSelectedCount();
+  for (const group of detectedGroups) {
+    if (event.target.checked) selectedGroupNames.add(group.name);
+    else selectedGroupNames.delete(group.name);
+  }
+  renderGroups($('search').value);
 });
 
 $('prepare').addEventListener('click', async () => {
@@ -91,6 +102,7 @@ $('prepare').addEventListener('click', async () => {
   if (!message) { $('status').textContent = 'Tulis pesan terlebih dahulu.'; return; }
   queue = names.map((name) => ({ name }));
   queueIndex = 0;
+  $('next').disabled = true;
   try { await prepareCurrent(); }
   catch (error) { $('status').textContent = error.message; }
 });
@@ -98,7 +110,7 @@ $('prepare').addEventListener('click', async () => {
 $('next').addEventListener('click', async () => {
   if (queueIndex >= queue.length - 1) return;
   queueIndex += 1;
+  $('next').disabled = true;
   try { await prepareCurrent(); }
   catch (error) { $('status').textContent = error.message; }
 });
-$('options').addEventListener('click', () => chrome.runtime.openOptionsPage());
