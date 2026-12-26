@@ -1,58 +1,44 @@
-# ZapCast Extension
+# WA Group Blaster
 
-ZapCast Extension is a Chrome/Chromium Manifest V3 extension that brings the core ZapCast workflow to WhatsApp Web: contacts, groups, template variables, CSV import/export, broadcast planning, throttling and per-run history.
+WA Group Blaster adalah ekstensi Chrome Manifest V3 untuk memilih grup WhatsApp dari daftar chat WhatsApp Web dan menyiapkan pesan broadcast secara bertahap.
 
-It is **not affiliated with WhatsApp, Meta, or any third-party WhatsApp sender product**. It does not bypass WhatsApp limits or paywalls. Use it only with contacts that expect your messages; abusive automation can violate WhatsApp's Terms of Service and can get your number banned.
+## Fitur versi 0.2.0
 
-## What works in this baseline
+- Branding WA Group Blaster dengan tema hijau gelap.
+- Deteksi grup berdasarkan penanda grup yang tersedia pada DOM WhatsApp Web.
+- Pencarian nama grup dan pilihan beberapa grup atau semua grup yang terdeteksi.
+- Menyiapkan pesan pada kolom chat grup yang dipilih.
+- Pengguna mengirim pesan secara manual dari WhatsApp Web.
+- Tidak memakai GOWA, API tidak resmi, atau backend eksternal.
 
-- Stores contacts, groups, template variables and broadcast history in `chrome.storage.local`.
-- Imports ZapCast/Google/Outlook-like CSV files and exports contacts back to CSV.
-- Supports `{name}` / `{nome}`, `{phone}` / `{telefone}` and custom variables.
-- Selects recipients by group or all contacts.
-- Opens WhatsApp Web chats with a prefilled message.
-- Two sending modes:
-  - **Prepare only**: fills the composer and leaves the final click to the operator.
-  - **Auto-send**: clicks the WhatsApp Web send button after filling the composer.
-- Adds configurable delay and jitter between recipients.
+## Cara instalasi
 
-## Install locally
+1. Unduh ZIP source dari branch `wa-group-blaster-v0.2.0` lalu ekstrak.
+2. Buka `chrome://extensions` di Chrome.
+3. Aktifkan **Developer mode**.
+4. Klik **Load unpacked**.
+5. Pilih folder hasil ekstrak.
+6. Buka WhatsApp Web dan login seperti biasa.
+7. Buka WA Group Blaster, klik **Deteksi Grup**, pilih grup, tulis pesan, lalu klik **Siapkan Pesan**.
+8. Tinjau pesan di WhatsApp Web dan tekan tombol **Kirim** secara manual. Gunakan **Grup Berikutnya** untuk menyiapkan pesan pada grup berikutnya.
+
+## Batasan deteksi
+
+WhatsApp Web tidak menyediakan API publik untuk membaca semua grup. Deteksi pada versi ini bergantung pada struktur DOM dan penanda grup yang terlihat pada daftar chat yang sedang dimuat. Grup yang belum dimuat atau penanda DOM yang berubah mungkin tidak terdeteksi. Jika daftar grup kosong, buka atau muat daftar chat WhatsApp Web lalu coba lagi.
+
+## Privasi dan penggunaan
+
+Data dan pesan diproses di browser. Ekstensi tidak mengirim daftar grup atau isi pesan ke server eksternal. Gunakan hanya untuk komunikasi yang relevan dan diizinkan oleh anggota grup. Pengiriman massal yang tidak diinginkan dapat melanggar ketentuan WhatsApp dan berisiko menyebabkan pembatasan akun.
+
+## Pengembangan
 
 ```bash
 npm ci
-npm run build
-```
-
-Then open Chrome/Chromium:
-
-1. Go to `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked**.
-4. Select `dist/zapcast-extension`.
-5. Open `https://web.whatsapp.com` and log in normally.
-
-## Development
-
-```bash
 npm test
 npm run test:types
 npm run build
 ```
 
-The extension intentionally has no backend and no bundled third-party runtime code. The source files are loaded directly by Manifest V3.
+## Lisensi
 
-## Privacy
-
-Data stays in the browser profile via `chrome.storage.local`. The extension requests only:
-
-- `storage` for local ZapCast data;
-- `tabs`/`scripting` to open and operate WhatsApp Web;
-- host access to `https://web.whatsapp.com/*`.
-
-## Known limitations
-
-WhatsApp Web is not a public automation API. DOM selectors can change. This project keeps the WhatsApp-specific code isolated in `src/whatsapp-dom.js` and `src/content.js` so it can be audited and updated without touching contact/template logic.
-
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. Lihat [LICENSE](LICENSE).
