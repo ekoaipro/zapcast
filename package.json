@@ -1,7 +1,7 @@
 {
-  "name": "zapcast-extension",
-  "version": "0.1.0",
-  "description": "ZapCast as a Chrome extension for WhatsApp Web broadcasts.",
+  "name": "wa-group-blaster",
+  "version": "0.2.0",
+  "description": "WA Group Blaster Chrome extension for WhatsApp group messaging.",
   "type": "module",
   "private": false,
   "scripts": {
