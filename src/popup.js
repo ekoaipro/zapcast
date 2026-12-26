@@ -12,7 +12,27 @@ async function whatsappTab() {
 async function sendToWhatsApp(message) {
   const tab = await whatsappTab();
   if (!tab?.id) throw new Error('Buka WhatsApp Web dan login terlebih dahulu.');
-  return chrome.tabs.sendMessage(tab.id, message);
+  try {
+    return await chrome.tabs.sendMessage(tab.id, message);
+  } catch (error) {
+    const messageText = String(error?.message || error);
+    if (!/receiving end does not exist|could not establish connection/i.test(messageText)) throw error;
+    $('status').textContent = 'Memuat ulang WhatsApp Web agar skrip ekstensi aktif...';
+    await chrome.tabs.reload(tab.id);
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => { chrome.tabs.onUpdated.removeListener(listener); reject(new Error('WhatsApp Web belum selesai dimuat. Coba muat ulang tab secara manual.')); }, 30000);
+      function listener(updatedId, info) {
+        if (updatedId === tab.id && info.status === 'complete') {
+          clearTimeout(timeout);
+          chrome.tabs.onUpdated.removeListener(listener);
+          resolve();
+        }
+      }
+      chrome.tabs.onUpdated.addListener(listener);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return chrome.tabs.sendMessage(tab.id, message);
+  }
 }
 
 function renderGroups(filter = '') {
