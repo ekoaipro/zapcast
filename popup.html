@@ -1,30 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZapCast</title>
+  <title>WA Group Blaster</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
   <main class="shell">
-    <header>
-      <strong>ZapCast</strong>
-      <span id="count">0 contacts</span>
+    <header class="brand">
+      <div class="brand-mark">✦</div>
+      <div><strong>WA GROUP BLASTER</strong><small>WHATSAPP GROUP BROADCASTER</small></div>
+      <span class="version">0.2.0</span>
     </header>
-    <label>Group
-      <select id="group"><option value="">All contacts</option></select>
-    </label>
-    <label>Message
-      <textarea id="message" rows="7" placeholder="Hi {name}, ..."></textarea>
-    </label>
-    <div class="row">
-      <label>Delay ms<input id="delay" type="number" min="250" max="30000" step="250"></label>
-      <label>Mode<select id="mode"><option value="confirm">Prepare only</option><option value="auto">Auto-send</option></select></label>
+    <section class="hero">
+      <h1>Group Campaign</h1>
+      <p>Pilih grup tujuan dan siapkan pesan broadcast Anda.</p>
+    </section>
+    <div class="toolbar">
+      <button id="scan" class="secondary">↻ Deteksi Grup</button>
+      <span id="count">Belum ada grup</span>
     </div>
-    <button id="start">Start broadcast</button>
-    <button id="options">Contacts & templates</button>
-    <p id="status" role="status"></p>
+    <input id="search" type="search" placeholder="Cari nama grup...">
+    <div class="list-tools">
+      <label class="check-label"><input id="select-all" type="checkbox"> Pilih semua grup</label>
+      <span id="selected-count">0 dipilih</span>
+    </div>
+    <ul id="groups" class="group-list"><li class="empty">Buka WhatsApp Web, lalu klik Deteksi Grup.</li></ul>
+    <label class="field-label" for="message">Pesan broadcast</label>
+    <textarea id="message" rows="5" placeholder="Tulis pesan untuk grup yang dipilih..."></textarea>
+    <button id="prepare" class="primary">Siapkan Pesan</button>
+    <div class="next-row">
+      <button id="next" class="secondary" disabled>Grup Berikutnya →</button>
+      <span id="progress">Belum dimulai</span>
+    </div>
+    <p id="status" role="status">Pesan disiapkan untuk Anda tinjau dan kirim manual.</p>
+    <footer>Powered by <b>EkoAI Pro</b></footer>
   </main>
   <script type="module" src="src/popup.js"></script>
 </body>
