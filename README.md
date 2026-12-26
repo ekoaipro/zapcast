@@ -2,10 +2,10 @@
 
 WA Group Blaster adalah ekstensi Chrome Manifest V3 untuk memilih grup WhatsApp dari daftar chat WhatsApp Web dan menyiapkan pesan broadcast secara bertahap.
 
-## Fitur versi 0.2.1
+## Fitur versi 0.2.3
 
 - Branding WA Group Blaster dengan tema hijau gelap.
-- Deteksi grup berdasarkan penanda grup yang tersedia pada DOM WhatsApp Web.
+- Deteksi grup dengan memeriksa ID chat WhatsApp yang berakhiran `@g.us`; chat pribadi tidak boleh dianggap sebagai grup hanya berdasarkan teks atau label.
 - Pencarian nama grup dan pilihan beberapa grup atau semua grup yang terdeteksi.
 - Menyiapkan pesan pada kolom chat grup yang dipilih.
 - Pengguna mengirim pesan secara manual dari WhatsApp Web.
@@ -13,7 +13,7 @@ WA Group Blaster adalah ekstensi Chrome Manifest V3 untuk memilih grup WhatsApp 
 
 ## Cara instalasi
 
-1. Unduh ZIP source dari branch `wa-group-blaster-v0.2.1` lalu ekstrak.
+1. Unduh ZIP source dari branch `wa-group-blaster-v0.2.3` lalu ekstrak.
 2. Buka `chrome://extensions` di Chrome.
 3. Aktifkan **Developer mode**.
 4. Klik **Load unpacked**.
@@ -23,6 +23,10 @@ WA Group Blaster adalah ekstensi Chrome Manifest V3 untuk memilih grup WhatsApp 
 8. Tinjau pesan di WhatsApp Web dan tekan tombol **Kirim** secara manual. Gunakan **Grup Berikutnya** untuk menyiapkan pesan pada grup berikutnya.
 
 ## Batasan deteksi
+
+Penyaringan grup versi 0.2.3 hanya menerima identitas chat grup yang dapat dibaca dari data React internal WhatsApp Web dan memiliki akhiran `@g.us`. Jika WhatsApp mengubah struktur internalnya, sebagian grup mungkin tidak terdeteksi; ekstensi memilih tidak menampilkan chat pribadi sebagai grup daripada menebak berdasarkan label.
+
+
 
 WhatsApp Web tidak menyediakan API publik untuk membaca semua grup. Deteksi pada versi ini bergantung pada struktur DOM dan penanda grup yang terlihat pada daftar chat yang sedang dimuat. Grup yang belum dimuat atau penanda DOM yang berubah mungkin tidak terdeteksi. Jika daftar grup kosong, buka atau muat daftar chat WhatsApp Web lalu coba lagi.
 
