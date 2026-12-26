@@ -2,6 +2,13 @@
   if (globalThis.__WGB_CONTENT_LOADED__) return;
   globalThis.__WGB_CONTENT_LOADED__ = true;
 
+  const ROW_SELECTOR = [
+    '[data-testid="cell-frame-container"]',
+    '[data-testid*="cell-frame"]',
+    '[role="listitem"]',
+    '[role="row"]'
+  ].join(',');
+
   function getComposer() {
     const selectors = [
       '[data-testid="conversation-compose-box-input"]',
@@ -11,6 +18,75 @@
       '[contenteditable="true"][data-tab]'
     ];
     return selectors.map((selector) => document.querySelector(selector)).find(Boolean) || null;
+  }
+
+  function getRowTitle(row) {
+    const node = row.querySelector(
+      '[data-testid="cell-frame-title"], span[title], [dir="auto"][title], [dir="auto"]'
+    );
+    return (node?.getAttribute('title') || node?.textContent || '').trim();
+  }
+
+  function findGroupChatId(row) {
+    const elements = [row, ...Array.from(row.querySelectorAll('*')).slice(0, 350)];
+    for (const element of elements) {
+      for (const attribute of ['data-id', 'data-chat-id', 'data-jid']) {
+        const value = element.getAttribute?.(attribute);
+        if (typeof value === 'string' && value.endsWith('@g.us')) return value;
+      }
+    }
+
+    const queue = [];
+    for (const element of elements) {
+      for (const key of Object.keys(element)) {
+        if (key.startsWith('__reactProps$') ||
+            key.startsWith('__reactFiber$') ||
+            key.startsWith('__reactInternalInstance$')) {
+          queue.push(element[key]);
+        }
+      }
+    }
+
+    const visited = new WeakSet();
+    let inspected = 0;
+    while (queue.length && inspected < 3000) {
+      const value = queue.shift();
+      if (!value || typeof value !== 'object' || visited.has(value)) continue;
+      visited.add(value);
+      inspected += 1;
+
+      if (typeof value._serialized === 'string' && value._serialized.endsWith('@g.us')) {
+        return value._serialized;
+      }
+      if (typeof value.jid === 'string' && value.jid.endsWith('@g.us')) return value.jid;
+      if (typeof value.chatId === 'string' && value.chatId.endsWith('@g.us')) return value.chatId;
+      if (value.server === 'g.us' && value.user) return String(value.user) + '@g.us';
+
+      for (const key of Object.keys(value)) {
+        if (key === 'stateNode' || key === 'return' || key === 'alternate' ||
+            key === '_owner' || key === 'containerInfo') continue;
+        let child;
+        try { child = value[key]; } catch (_) { continue; }
+        if (child && typeof child === 'object') queue.push(child);
+      }
+    }
+    return null;
+  }
+
+  function getChatRows() {
+    const rows = Array.from(document.querySelectorAll(ROW_SELECTOR));
+    return rows.filter((row) => getRowTitle(row));
+  }
+
+  function getGroupRows() {
+    const groups = new Map();
+    for (const row of getChatRows()) {
+      const id = findGroupChatId(row);
+      if (!id) continue;
+      const name = getRowTitle(row);
+      if (name) groups.set(id, { name, id });
+    }
+    return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name));
   }
 
   function setComposerText(element, text) {
@@ -38,69 +114,8 @@
     throw new Error('Kolom pesan tidak ditemukan. Pastikan WhatsApp Web sudah selesai dimuat.');
   }
 
-  function findGroupChatId(row) {
-    const directId = row.getAttribute('data-id') ||
-      row.querySelector('[data-id]')?.getAttribute('data-id');
-    if (directId && directId.endsWith('@g.us')) return directId;
-
-    const visited = new Set();
-    function findGroupId(value, depth = 0) {
-      if (!value || depth > 5 || typeof value !== 'object') return null;
-      if (visited.has(value)) return null;
-      visited.add(value);
-
-      if (typeof value._serialized === 'string' && value._serialized.endsWith('@g.us')) {
-        return value._serialized;
-      }
-      if (value.id && typeof value.id === 'object') {
-        if (typeof value.id._serialized === 'string' && value.id._serialized.endsWith('@g.us')) {
-          return value.id._serialized;
-        }
-        if (value.id.server === 'g.us' && value.id.user) return value.id.user + '@g.us';
-      }
-
-      for (const key of ['chat', 'id', 'pendingProps', 'memoizedProps', 'children', 'props']) {
-        try {
-          const found = findGroupId(value[key], depth + 1);
-          if (found) return found;
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    const elements = [row, ...Array.from(row.querySelectorAll('*')).slice(0, 250)];
-    for (const element of elements) {
-      for (const key of Object.keys(element)) {
-        if (key.startsWith('__reactProps$') ||
-            key.startsWith('__reactFiber$') ||
-            key.startsWith('__reactInternalInstance$')) {
-          const found = findGroupId(element[key]);
-          if (found) return found;
-        }
-      }
-    }
-    return null;
-  }
-
-  function getGroupRows() {
-    const rows = Array.from(document.querySelectorAll('[data-testid="cell-frame-container"]'));
-    const groups = new Map();
-    for (const row of rows) {
-      const chatId = findGroupChatId(row);
-      if (!chatId) continue;
-      const titleNode = row.querySelector('[data-testid="cell-frame-title"], span[title], [dir="auto"][title]');
-      const name = (titleNode?.getAttribute('title') || titleNode?.textContent || '').trim();
-      if (name) groups.set(chatId, { name, id: chatId });
-    }
-    return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }
-
   async function prepareGroup(name, text) {
-    const rows = Array.from(document.querySelectorAll('[data-testid="cell-frame-container"]'));
-    const row = rows.find((item) => {
-      const title = item.querySelector('[data-testid="cell-frame-title"], span[title], [dir="auto"][title]');
-      return (title?.getAttribute('title') || title?.textContent || '').trim() === name;
-    });
+    const row = getChatRows().find((item) => getRowTitle(item) === name);
     if (!row) throw new Error('Grup "' + name + '" tidak ditemukan pada daftar chat yang sedang dimuat.');
     row.click();
     const composer = await waitFor(getComposer);
@@ -110,7 +125,12 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === 'WGB_GET_GROUPS') {
-      sendResponse({ ok: true, groups: getGroupRows() });
+      const rows = getChatRows();
+      sendResponse({
+        ok: true,
+        groups: getGroupRows(),
+        diagnostics: { chatRows: rows.length, pageReady: document.readyState === 'complete' || document.readyState === 'interactive' }
+      });
       return false;
     }
     if (message?.type === 'WGB_PREPARE_GROUP') {
