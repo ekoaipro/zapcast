@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WA Group Blaster",
   "short_name": "WA Group Blaster",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Pilih grup WhatsApp dan siapkan pesan broadcast langsung dari WhatsApp Web.",
   "action": {
     "default_title": "WA Group Blaster",
