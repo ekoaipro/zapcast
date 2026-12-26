@@ -4,14 +4,32 @@
   "short_name": "WA Group Blaster",
   "version": "0.2.1",
   "description": "Pilih grup WhatsApp dan siapkan pesan broadcast langsung dari WhatsApp Web.",
-  "action": { "default_title": "WA Group Blaster", "default_popup": "popup.html" },
+  "action": {
+    "default_title": "WA Group Blaster",
+    "default_popup": "popup.html"
+  },
   "options_page": "options.html",
-  "permissions": ["storage", "tabs"],
-  "host_permissions": ["https://web.whatsapp.com/*"],
-  "background": { "service_worker": "src/background.js", "type": "module" },
-  "content_scripts": [{
-    "matches": ["https://web.whatsapp.com/*"],
-    "js": ["src/content.js"],
-    "run_at": "document_idle"
-  }]
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
