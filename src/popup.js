@@ -96,9 +96,12 @@ $('scan').addEventListener('click', async () => {
     $('next').disabled = true;
     $('progress').textContent = 'Belum dimulai';
     renderGroups($('search').value);
+    const rowCount = Number(result.diagnostics?.chatRows || 0);
     $('status').textContent = detectedGroups.length
       ? 'Grup terdeteksi. Pilih grup tujuan Anda.'
-      : 'Belum ada grup terdeteksi. Pastikan daftar chat WhatsApp sudah dimuat.';
+      : rowCount > 0
+        ? 'Ada ' + rowCount + ' baris chat, tetapi ID grup belum terbaca. Pastikan WhatsApp Web selesai dimuat; jika tetap kosong, kirim screenshot daftar chat untuk penyesuaian detektor.'
+        : 'Daftar chat belum terbaca. Buka tab Chat WhatsApp Web, tunggu sampai daftar muncul, lalu klik Deteksi Grup lagi.';
   } catch (error) { $('status').textContent = error.message; }
 });
 
