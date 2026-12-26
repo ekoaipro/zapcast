@@ -1,6 +1,6 @@
 {
   "name": "wa-group-blaster",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "WA Group Blaster Chrome extension for WhatsApp group messaging.",
   "type": "module",
   "private": false,
