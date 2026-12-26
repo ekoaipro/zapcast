@@ -1,3 +1,6 @@
+if (!globalThis.__WGB_CONTENT_LOADED__) {
+  globalThis.__WGB_CONTENT_LOADED__ = true;
+
 // Chrome content scripts run as classic scripts; keep this file self-contained (no ES module imports).
 function getComposer() {
   const selectors = [
@@ -73,3 +76,5 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   return false;
 });
+
+}
